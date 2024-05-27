@@ -15,9 +15,17 @@ pub fn pro(a: i8, b: i8) -> i8 {
 }
 
 pub fn quo(a: f32, b: f32) -> f32 {
-    a/b
+    if b == 0.0 {
+        panic!()
+    } else{
+        a/b
+    }
 }
 
 pub fn rem(a: f32, b: f32) -> f32 {
-    a % b
+    if b == 0.0{
+        panic!()
+    } else {
+        a % b
+    }
 }
