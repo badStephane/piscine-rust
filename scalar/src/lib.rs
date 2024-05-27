@@ -2,7 +2,7 @@ pub fn sum(a: u8, b: u8) -> u8 {
     a.checked_add(b).expect("ERROR: attempt to add with overflow")
 }
 
-pub fn diff(a: i32, b: i32) -> i32 {
+pub fn diff(a: i16, b: i16) -> i16 {
     if a < b {
         panic!("ERROR: attempt to subtract with overflow")
     }else{
