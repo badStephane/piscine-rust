@@ -3,7 +3,11 @@ pub fn sum(a: u8, b: u8) -> u8 {
 }
 
 pub fn diff(a: i32, b: i32) -> i32 {
-    a.checked_sub(b).expect("ERROR: attempt to subtract with overflow")
+    if a < b {
+        panic!("ERROR: attempt to subtract with overflow")
+    }else{
+        a - b
+    }
 }
 
 pub fn pro(a: i8, b: i8) -> i8 {
