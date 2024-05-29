@@ -1,7 +1,6 @@
-extern crate rand;
 use rand::Rng;
 
-#[derive(Debug)]
+#[derive(Debug, Eq, PartialEq, Clone)]
 pub enum Suit {
     Heart,
     Diamond,
@@ -9,7 +8,7 @@ pub enum Suit {
     Club,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Eq, PartialEq, Clone)]
 pub enum Rank {
     Ace,
     King,
@@ -31,7 +30,7 @@ impl Suit {
             2 => Suit::Diamond,
             3 => Suit::Spade,
             4 => Suit::Club,
-            _ => panic!("{} is invalid for a Suit", value)
+            _ => panic!("{} is invalid for a Suit", value),
         }
     }
 }
@@ -51,12 +50,12 @@ impl Rank {
             11 => Rank::Jack,
             12 => Rank::Queen,
             13 => Rank::King,
-            _ => panic!("{} is invalid fo a Rank", value)
+            _ => panic!("{} is invalid fo a Rank", value),
         }
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Eq, PartialEq, Clone)]
 pub struct Card {
     pub suit: Suit,
     pub rank: Rank,
@@ -70,3 +69,4 @@ pub fn winner_card(card: &Card) -> bool {
     };
     false
 }
+
