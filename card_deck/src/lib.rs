@@ -62,5 +62,10 @@ pub struct Card {
 }
 
 pub fn winner_card(card: &Card) -> bool {
-    matches!(card, Card { suit: Suit::Spade, rank: Rank::Ace })
+    if let Rank::Ace = card.rank {
+        if let Suit::Spade = card.suit {
+            return true;
+        };
+    };
+    false
 }
