@@ -10,24 +10,30 @@ pub fn fetch_data(server: Result<String, String>, security_level: Security) -> S
     match security_level {
         Security::Unknown => {
             server.unwrap();
-            String::new() // This line will never be reached
+            String::new()
         }
         Security::High => {
-            server.expect("ERROR: program stops");
-            String::new() // This line will never be reached
+            server.expect("ERROR: program stops"); 
+            String::new()
         }
         Security::Medium => {
-            server.unwrap_or_else(|_| "WARNING: check the server".to_string())
+            match server {
+                Ok(url) => url,
+                Err(_) => "WARNING: check the server".to_string(),
+            }
         }
         Security::Low => {
-            server.unwrap_or_else(|err| format!("Not found: {}", err))
+            match server {
+                Ok(url) => url,
+                Err(err) => format!("Not found: {}", err),
+            }
         }
         Security::BlockServer => {
             if let Ok(server_url) = server {
                 panic!("{}", server_url);
             } else {
-                server.unwrap_err(); // to get the error message out
-                String::new() // This line will never be reached
+                server.unwrap_err(); 
+                String::new()
             }
         }
     }
