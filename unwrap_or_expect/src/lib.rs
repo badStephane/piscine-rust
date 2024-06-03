@@ -32,7 +32,7 @@ pub fn fetch_data(server: Result<String, String>, security_level: Security) -> S
             if let Ok(server_url) = server {
                 panic!("{}", server_url);
             } else {
-                server.unwrap_err(); 
+                server.expect_err(""); 
                 String::new()
             }
         }
