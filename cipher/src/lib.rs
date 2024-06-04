@@ -34,3 +34,4 @@ pub fn cipher(original: &str, ciphered: &str) -> Option<Result<bool, CipherError
         Some(Err(CipherError::new(false, expected)))
     }
 }
+
