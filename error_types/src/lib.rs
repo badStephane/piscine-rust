@@ -1,13 +1,13 @@
 pub use chrono::{Utc, NaiveDate};
 
 #[derive(Debug, Eq, PartialEq)]
-pub struct FErr {
+pub struct FormError {
     pub form_values: (String, String),
     pub date: String,
     pub err: String,
 }
-impl FErr {
-    pub fn new(name: String, error: String, err: String) -> FErr {
+impl FormError {
+    pub fn new(name: String, error: String, err: String) -> FormError {
         Self {
             form_values: (name, error),
             date: Utc::now().format("%Y-%m-%d %H:%M:%S").to_string(),
@@ -48,15 +48,15 @@ impl Form {
             password,
         }
     }
-    pub fn validate(&self) -> Result<Vec<&str>, FErr> {
+    pub fn validate(&self) -> Result<Vec<&str>, FormError> {
         if self.first_name.is_empty() {
-            return Err(FErr::new("first_name".to_string(),
+            return Err(FormError::new("first_name".to_string(),
                                  self.first_name.clone(),
                                  "No user name".to_string(),
             ));
         }
         if self.password.len() < 8 {
-            return Err(FErr::new("password".to_string(),
+            return Err(FormError::new("password".to_string(),
                                  self.password.clone(),
                                  "At least 8 characters".to_string(),
             ));
@@ -65,7 +65,7 @@ impl Form {
             !self.password.chars().any(|ch| ch.is_numeric()) ||
             !self.password.chars().any(|ch| !ch.is_alphanumeric())
         {
-            return Err(FErr::new("password".to_string(),
+            return Err(FormError::new("password".to_string(),
                                  self.password.clone(),
                                  "Combination of different ASCII character types (numbers, letters and none alphanumeric characters)".to_string(),
             ));
