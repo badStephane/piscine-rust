@@ -14,7 +14,7 @@ impl CipherError {
 }
 
 pub fn cipher(original: &str, ciphered: &str) -> Option<Result<bool, CipherError>> {
-    if original.is_empty() {
+    if original.is_empty() || ciphered.is_empty() {
         return None;
     }
 
@@ -34,4 +34,3 @@ pub fn cipher(original: &str, ciphered: &str) -> Option<Result<bool, CipherError
         Some(Err(CipherError::new(false, expected)))
     }
 }
-
