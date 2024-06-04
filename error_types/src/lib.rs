@@ -1,5 +1,4 @@
-use chrono::{NaiveDateTime, Utc};
-use chrono::NaiveDate;
+use chrono::{NaiveDate, Utc};
 
 #[derive(Debug, Eq, PartialEq)]
 pub struct FormError {
@@ -18,7 +17,6 @@ impl FormError {
         }
     }
 }
-
 
 #[derive(Debug, Eq, PartialEq)]
 pub struct Form {
