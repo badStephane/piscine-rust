@@ -76,3 +76,4 @@ impl Form {
         Ok(vec!["Valid first name", "Valid password"])
     }
 }
+
