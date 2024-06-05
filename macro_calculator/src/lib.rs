@@ -1,6 +1,6 @@
 extern crate json;
 
-use json::JsonValue;
+use json::*;
 
 pub struct Food {
     pub name: String,
