@@ -13,3 +13,15 @@ pub fn middle_day(year: i32) -> Option<wd> {
     let middle_day = start_date + chrono::Duration::days(duration / 2);
     Some(middle_day.weekday())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_middle_day() {
+        assert_eq!(middle_day(1022), Some(wd::Tue));
+        assert_eq!(middle_day(2023), Some(wd::Sun)); // Verify 2023
+        assert_eq!(middle_day(2024), None); // Leap year with even days
+    }
+}
