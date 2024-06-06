@@ -1,3 +1,4 @@
+pub mod mall;
 use std::cmp::Ordering;
 use crate::mall::floor::store::employee::Employee;
 use crate::mall::floor::store::Store;
