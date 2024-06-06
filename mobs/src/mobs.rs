@@ -20,8 +20,8 @@ impl Mob {
     }
 
     pub fn attack(&mut self, other: &mut Mob) {
-        let self_power: u32 = self.members.iter().map(|m| m.role as u32).sum();
-        let other_power: u32 = other.members.iter().map(|m| m.role as u32).sum();
+        let self_power: u32 = self.members.iter().map(|m| &m.role as &Role).map(|r| *r as u32).sum();
+        let other_power: u32 = other.members.iter().map(|m| &m.role as &Role).map(|r| *r as u32).sum();
 
         if self_power == 0 || other_power == 0 {
             return;
