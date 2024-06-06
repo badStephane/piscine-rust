@@ -1,7 +1,8 @@
-use crate::boss::Boss;
-use crate::member::{Member, Role};
 pub mod boss;
 pub mod member;
+
+use crate::boss::Boss;
+use crate::member::{Member, Role};
 #[derive(Debug, Clone, PartialEq)]
 pub struct Mob {
     pub name: String,
