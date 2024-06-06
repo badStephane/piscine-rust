@@ -1,9 +1,7 @@
+use crate::boss::Boss;
+use crate::member::{Member, Role};
 pub mod boss;
 pub mod member;
-
-use boss::Boss;
-use member::{Member, Role};
-
 #[derive(Debug, Clone, PartialEq)]
 pub struct Mob {
     pub name: String,
@@ -12,46 +10,35 @@ pub struct Mob {
     pub cities: Vec<(String, u8)>,
     pub wealth: u32,
 }
-
 impl Mob {
     pub fn recruit(&mut self, name: &str, age: u8) {
-        let member = Member::new(name, Role::Associate, age);
-        self.members.push(member);
+        self.members.push(member::new(name, Role::Associate, age))
     }
-
-    pub fn attack(&mut self, other: &mut Mob) {
-        let self_power: u32 = self.members.iter().map(|m| &m.role as &Role).map(|r| *r as u32).sum();
-        let other_power: u32 = other.members.iter().map(|m| &m.role as &Role).map(|r| *r as u32).sum();
-
-        if self_power == 0 || other_power == 0 {
+    pub fn attack(&mut self, target: &mut Mob) {
+        let my_power = self.members.iter().fold(0, |acc, mem| acc + mem.role.power());
+        let target_power = target.members.iter().fold(0, |acc, mem| acc + mem.role.power());
+        if my_power <= target_power {
+            self.members.pop();
             return;
         }
-
-        if self_power < other_power || (self_power == other_power && self.members.len() <= other.members.len()) {
-            self.members.pop();
-        } else {
-            other.members.pop();
-        }
-
-        if other.members.is_empty() {
-            self.cities.extend(other.cities.drain(..));
-            self.wealth += other.wealth;
-            other.wealth = 0;
+        target.members.pop();
+        if target.members.is_empty() {
+            self.steal(target, u32::MAX);
+            self.cities.append(&mut target.cities);
         }
     }
-
-    pub fn steal(&mut self, other: &mut Mob, amount: u32) {
-        let steal_amount = amount.min(other.wealth);
-        other.wealth -= steal_amount;
-        self.wealth += steal_amount;
+    pub fn steal(&mut self, target: &mut Mob, amount: u32) {
+        let amount = amount.min(target.wealth);
+        self.wealth += amount;
+        target.wealth -= amount;
     }
-
-    pub fn conquer_city(&mut self, other_mobs: &[Mob], city_name: &str, city_value: u8) {
-        for mob in other_mobs {
-            if mob.cities.iter().any(|(name, _)| name == city_name) {
-                return;
-            }
+    pub fn conquer_city(&mut self, mobs: Vec<Mob>, city_name: String, n: u8) {
+        if mobs.into_iter()
+            .any(|mob| mob.cities.iter()
+                    .any(|(name, _)| name == &city_name)
+            ) {
+            return
         }
-        self.cities.push((city_name.to_string(), city_value));
+        self.cities.push((city_name, n));
     }
 }
