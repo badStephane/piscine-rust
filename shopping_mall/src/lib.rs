@@ -1,42 +1,84 @@
-pub mod mall;
-use std::cmp::Ordering;
-use crate::mall::floor::store::employee::Employee;
-use crate::mall::floor::store::Store;
-use crate::mall::guard::Guard;
-use crate::mall::Mall;
-pub use crate::mall::floor::store;
-pub use crate::mall::floor;
-pub fn biggest_store(m: Mall) -> Store {
-    m.floors.into_iter()
-        .flat_map(|floor| floor.stores.into_iter())
-        .max_by_key(|store| store.square_meters).unwrap()
-}
-pub fn highest_paid_employee(m: Mall) -> Vec<Employee> {
-    let mut employees: Vec<_> = m.floors.into_iter()
-        .flat_map(|floor| floor.stores.into_iter())
-        .flat_map(|store| store.employees.into_iter())
-        .collect();
-    employees.sort_by(|a, b| b.salary.partial_cmp(&a.salary).unwrap_or(Ordering::Equal));
-    if employees.is_empty(){
-        return employees;
+use shopping_mall::*;
+
+fn biggest_store(mall: Mall) -> store::Store {
+    let mut biggest: Option<store::Store> = None;
+
+    for floor in mall.floors {
+        for store in floor.stores {
+            if let Some(ref big_store) = biggest {
+                if store.square_meters > big_store.square_meters {
+                    biggest = Some(store);
+                }
+            } else {
+                biggest = Some(store);
+            }
+        }
     }
-    let max = employees[0].salary;
-    employees.into_iter().take_while(|e| e.salary == max).collect()
+
+    biggest.expect("Mall has no stores")
 }
-pub fn nbr_of_employees(m: Mall) -> usize {
-    let employees = m.floors.iter()
-    .flat_map(|floor| floor.stores.iter())
-    .flat_map(|store| store.employees.iter())
-    .count();
-    let guards = m.guards.len();
-    employees + guards
+
+fn highest_paid_employee(mall: Mall) -> Vec<floor::store::employee::Employee> {
+    let mut highest_paid: Vec<floor::store::employee::Employee> = Vec::new();
+    let mut max_salary = 0.0;
+
+    for floor in mall.floors {
+        for store in floor.stores {
+            for employee in store.employees {
+                if employee.salary > max_salary {
+                    highest_paid.clear();
+                    highest_paid.push(employee.clone());
+                    max_salary = employee.salary;
+                } else if (employee.salary - max_salary).abs() < f64::EPSILON {
+                    highest_paid.push(employee.clone());
+                }
+            }
+        }
+    }
+
+    highest_paid
 }
-pub fn fire_old_securities(m: &mut Mall) {
-    
+
+fn nbr_of_employees(mall: Mall) -> usize {
+    let mut count = 0;
+
+    for floor in mall.floors {
+        for store in floor.stores {
+            count += store.employees.len();
+        }
+    }
+
+    count + mall.guards.len()
 }
-pub fn check_for_securities(m: &mut Mall, mut guards: Vec<Guard>) {
-    
+
+fn check_for_securities(mall: &mut Mall, new_guards: Vec<guard::Guard>) {
+    let total_square_meters: u64 = mall.floors.iter().map(|floor| {
+        floor.stores.iter().map(|store| store.square_meters).sum::<u64>()
+    }).sum();
+
+    let required_guards = (total_square_meters / 200) as usize;
+    let current_guards = mall.guards.len();
+
+    if required_guards > current_guards {
+        for _ in 0..(required_guards - current_guards) {
+            if let Some(guard) = new_guards.iter().next() {
+                mall.hire_guard(guard.clone());
+            }
+        }
+    }
 }
-pub fn cut_or_raise(m: &mut Mall) {
-    
+
+fn cut_or_raise(mall: &mut Mall) {
+    for floor in &mut mall.floors {
+        for store in &mut floor.stores {
+            for employee in &mut store.employees {
+                let working_hours = employee.working_hours.1 - employee.working_hours.0;
+                if working_hours > 10 {
+                    employee.salary *= 1.10;
+                } else {
+                    employee.salary *= 0.90;
+                }
+            }
+        }
+    }
 }
