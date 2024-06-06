@@ -1,12 +1,13 @@
 extern crate core;
+use case::CaseExt;
 
 pub fn expected_variable(compare: &str, expected: &str) -> Option<String> {
     println!("compare: `{}`, expected: `{}`", compare, expected);
-    
-    if !(is_camel_case(compare) || is_snake_case(compare)) {
+
+    if !is_camel_case(compare) && !is_snake_case(compare) {
         return None;
     }
-    
+
     let compare = compare.to_ascii_lowercase();
     let expected = expected.to_ascii_lowercase();
     let distance = edit_distance(&compare, &expected);
@@ -29,22 +30,28 @@ fn is_snake_case(s: &str) -> bool {
     s.split('_').all(|part| part.chars().all(|c| c.is_ascii_lowercase()))
 }
 
-fn edit_distance(s1: &str, s2: &str) -> usize {
-    let mut dp = vec![vec![0; s2.len() + 1]; s1.len() + 1];
+pub fn edit_distance(source: &str, target: &str) -> usize {
+    if source.is_empty() || target.is_empty() {
+        return source.len().max(target.len());
+    };
+    let source: Vec<_> = source.chars().collect();
+    let mut costs: Vec<_> = (0..=source.len()).into_iter().collect();
+    for (i, ch) in target.chars().enumerate() {
+        costs = cycle(&source, ch, i + 1, costs);
+    };
+    costs.remove(costs.len() - 1)
+}
 
-    for i in 0..=s1.len() {
-        for j in 0..=s2.len() {
-            if i == 0 {
-                dp[i][j] = j;
-            } else if j == 0 {
-                dp[i][j] = i;
-            } else if s1.chars().nth(i - 1) == s2.chars().nth(j - 1) {
-                dp[i][j] = dp[i - 1][j - 1];
-            } else {
-                dp[i][j] = 1 + *vec![dp[i][j - 1], dp[i - 1][j], dp[i - 1][j - 1]].iter().min().unwrap();
-            }
+pub fn cycle(source: &[char], target_char: char, target_i: usize, mut prev_costs: Vec<usize>) -> Vec<usize> {
+    let mut top_left = prev_costs[0];
+    prev_costs[0] = target_i;
+    for (i, ch) in source.iter().enumerate() {
+        let mut new = prev_costs[i].min(top_left).min(prev_costs[i + 1]);
+        if new != top_left || *ch != target_char {
+            new += 1;
         }
+        top_left = prev_costs[i + 1];
+        prev_costs[i + 1] = new;
     }
-
-    dp[s1.len()][s2.len()]
+    prev_costs
 }
