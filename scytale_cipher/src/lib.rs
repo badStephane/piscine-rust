@@ -1,12 +1,22 @@
 fn scytale_cipher(message: String, i: u32) -> String {
-    let chars: Vec<char> = message.chars().collect();
-    let mut result = vec![' '; (chars.len() + i as usize - 1) / i as usize * i as usize];
-    let mut index = 0;
-    for k in 0..i {
-        for j in (k as usize..chars.len()).step_by(i as usize) {
-            result[index] = chars[j];
-            index += 1;
+    let cleaned_message: String = message.chars().filter(|&c| c != ' ').collect();
+    let columns = (cleaned_message.len() as f64 / i as f64).ceil() as usize;
+    let mut grid: Vec<Vec<char>> = vec![vec![' '; columns]; i as usize];
+
+    for (index, c) in cleaned_message.chars().enumerate() {
+        let row = index % i as usize;
+        let col = index / i as usize;
+        grid[row][col] = c;
+    }
+
+    let mut result = String::new();
+    for col in 0..columns {
+        for row in 0..i as usize {
+            if grid[row][col] != ' ' {
+                result.push(grid[row][col]);
+            }
         }
     }
-    result.into_iter().collect()
+
+    result
 }
