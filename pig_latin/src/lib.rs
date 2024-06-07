@@ -1,15 +1,21 @@
-const VOWELS: [char; 5] = ['a', 'e', 'i', 'o', 'u'];
 pub fn pig_latin(text: &str) -> String {
-    text.split_whitespace()
-        .map(|word| {
-            let mut new = word.trim_start_matches(|ch| !VOWELS.contains(&ch));
-            let mut removed = word.len() - new.len();
-            if &word[removed.saturating_sub(1)..=removed] == "qu" {
-                removed += 1;
-                new = &word[removed..];
-            }
-            let consonants = &word[0..removed];
-            String::with_capacity(word.len() + 2) + new + consonants + "ay"
-        })
-        .collect()
+    let mut words: Vec<String> = text.split_whitespace().map(|s| s.to_string()).collect();
+
+    for word in &mut words {
+        let mut chars: Vec<char> = word.chars().collect();
+        if chars.len() > 1 && !is_vowel(chars[0]) && !is_vowel(chars[1]) {
+            chars.swap(0, 1);
+            word.clear();
+            word.push_str(&chars.into_iter().collect::<String>());
+            word.push_str("ay");
+        } else {
+            word.push_str("ay");
+        }
+    }
+
+    words.join(" ")
+}
+
+fn is_vowel(c: char) -> bool {
+    "aeiou".contains(c)
 }
