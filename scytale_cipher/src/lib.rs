@@ -1,22 +1,18 @@
-fn scytale_cipher(message: String, i: u32) -> String {
-    let cleaned_message: String = message.chars().filter(|&c| c != ' ').collect();
-    let columns = (cleaned_message.len() as f64 / i as f64).ceil() as usize;
-    let mut grid: Vec<Vec<char>> = vec![vec![' '; columns]; i as usize];
+pub fn scytale_cipher(message: String, i: u32) -> String {
+    let len = message.len();
+    let rows = (len as f32 / i as f32).ceil() as usize;
+    let padded_len = rows * i as usize;
 
-    for (index, c) in cleaned_message.chars().enumerate() {
-        let row = index % i as usize;
-        let col = index / i as usize;
-        grid[row][col] = c;
-    }
+    let mut padded_message = message.clone();
+    padded_message.push_str(&" ".repeat(padded_len - len));
 
-    let mut result = String::new();
-    for col in 0..columns {
-        for row in 0..i as usize {
-            if grid[row][col] != ' ' {
-                result.push(grid[row][col]);
-            }
+    let mut ciphered_message = String::with_capacity(padded_len);
+
+    for col in 0..i as usize {
+        for row in 0..rows {
+            ciphered_message.push(padded_message.chars().nth(row * i as usize + col).unwrap());
         }
     }
 
-    result
+    ciphered_message.trim().to_string()
 }
