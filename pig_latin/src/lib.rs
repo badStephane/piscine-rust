@@ -7,7 +7,7 @@ pub fn pig_latin(text: &str) -> String {
             chars.swap(0, 1);
         }
         let (consonants, rest) = chars.split_at(get_consonant_index(&chars));
-        *word = rest.into_iter().chain(consonants).chain("ay".chars()).collect();
+        *word = rest.into_iter().chain(consonants.iter()).chain("ay".chars()).collect();
     }
 
     words.join(" ")
