@@ -20,7 +20,10 @@ pub fn spell(n: u64) -> String {
             
             if chunk >= 100 {
                 chunk_str.push_str(ones[chunk / 100]);
-                chunk_str.push_str(" hundred ");
+                chunk_str.push_str(" hundred");
+                if chunk % 100 > 0 {
+                    chunk_str.push_str(" ");
+                }
             }
 
             let remainder = chunk % 100;
@@ -28,7 +31,11 @@ pub fn spell(n: u64) -> String {
                 if remainder < 10 {
                     chunk_str.push_str(ones[remainder]);
                 } else if remainder < 20 {
-                    chunk_str.push_str(teens[remainder - 10]);
+                    if remainder == 10 {
+                        chunk_str.push_str(tens[remainder / 10]);
+                    } else {
+                        chunk_str.push_str(teens[remainder - 10]);
+                    }
                 } else {
                     chunk_str.push_str(tens[remainder / 10]);
                     let last_digit = remainder % 10;
@@ -42,10 +49,13 @@ pub fn spell(n: u64) -> String {
             if thousand_index > 0 {
                 chunk_str.push_str(" ");
                 chunk_str.push_str(thousands[thousand_index]);
+            }
+
+            if !result.is_empty() {
                 chunk_str.push_str(" ");
             }
 
-            result = format!("{}{}", chunk_str.trim_end(), if result.is_empty() { "" } else { " " }) + &result;
+            result = chunk_str + &result;
         }
 
         num /= 1000;
