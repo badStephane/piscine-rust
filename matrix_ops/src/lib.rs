@@ -1,4 +1,3 @@
-
 pub trait Scalar:Copy
 {
 	fn zero() -> Self;
@@ -9,7 +8,6 @@ impl Scalar for u32 {
 	fn one() -> Self {1}
 }
 impl Scalar for u64 {   
-
 	fn zero() -> Self {0}
 	fn one() -> Self {1}
 }
