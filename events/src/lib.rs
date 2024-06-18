@@ -1,14 +1,10 @@
 use chrono::Duration;
-use colored::*;
-use std::fmt;
-
 #[derive(Debug, Eq, PartialEq)]
 pub enum Position {
     Top,
     Bottom,
     Center,
 }
-
 #[derive(Debug, Eq, PartialEq)]
 pub struct Notification {
     pub size: u32,
@@ -16,7 +12,6 @@ pub struct Notification {
     pub position: Position,
     pub content: String,
 }
-
 #[derive(Debug)]
 pub enum Event<'a> {
     Remainder(&'a str),
@@ -24,56 +19,41 @@ pub enum Event<'a> {
     Appointment(&'a str),
     Holiday,
 }
-
-use Event::*;
-
-impl Event<'_> {
+use std::fmt;
+use std::fmt::{Formatter};
+impl fmt::Display for Notification {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        write!(f, "({:?}, {:?}, \x1b[38;2;{};{};{}m{}\x1b[0m)", self.position, self.size, self.color.0, self.color.1, self.color.2, self.content)
+    }
+}
+pub use Event::*;
+impl<'a> Event<'a> {
     pub fn notify(&self) -> Notification {
         match self {
-            Remainder(text) => Notification {
+            Remainder(s) => Notification{
                 size: 50,
                 color: (50, 50, 50),
                 position: Position::Bottom,
-                content: text.to_string(),
+                content: s.to_string(),
             },
-            Registration(duration) => {
-                let total_seconds = duration.num_seconds();
-                let hours = total_seconds / 3600;
-                let minutes = (total_seconds % 3600) / 60;
-                let seconds = total_seconds % 60;
-                Notification {
-                    size: 30,
-                    color: (255, 2, 22),
-                    position: Position::Top,
-                    content: format!("You have {}H:{}M:{}S left before the registration ends", hours, minutes, seconds),
-                }
+            Registration(d) => Notification{
+                size: 30,
+                color: (255, 2, 22),
+                position: Position::Top,
+                content: format!("You have {}H:{}M:{}S left before the registration ends", d.num_hours(), d.num_minutes() % 60, d.num_seconds() % 60),
             },
-            Appointment(text) => Notification {
+            Appointment(s) => Notification{
                 size: 100,
                 color: (200, 200, 3),
                 position: Position::Center,
-                content: text.to_string(),
+                content: s.to_string(),
             },
-            Holiday => Notification {
+            Holiday => Notification{
                 size: 25,
                 color: (0, 255, 0),
                 position: Position::Top,
                 content: "Enjoy your holiday".to_string(),
             },
         }
-    }
-}
-
-impl fmt::Display for Notification {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let colorized_content = format!(
-            "\x1b[38;2;{};{};{}m{}\x1b[0m",
-            self.color.0, self.color.1, self.color.2, self.content
-        );
-        write!(
-            f,
-            "({:?}, {}, {})",
-            self.position, self.size, colorized_content
-        )
     }
 }
