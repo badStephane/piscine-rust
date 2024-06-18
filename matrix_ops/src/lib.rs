@@ -1,87 +1,106 @@
-pub trait Scalar:Copy
-{
-	fn zero() -> Self;
-	fn one() -> Self;
+use std::ops::{Add, Sub};
+use std::fmt::Debug;
+
+pub trait Scalar: Default + Clone + Debug {
+    type Item;
+
+    fn zero() -> Self::Item;
+    fn one() -> Self::Item;
 }
-impl Scalar for u32 {
-	fn zero() -> Self{0}
-	fn one() -> Self {1}
-}
-impl Scalar for u64 {   
-	fn zero() -> Self {0}
-	fn one() -> Self {1}
-}
+
 impl Scalar for i32 {
-	fn zero() -> Self {0}
-	fn one() -> Self {1}
+    type Item = i32;
+
+    fn zero() -> Self::Item {
+        0
+    }
+
+    fn one() -> Self::Item {
+        1
+    }
 }
-impl Scalar for i64 {
-	fn zero() -> Self {0}
-	fn one() -> Self {1}
+
+impl Scalar for u32 {
+    type Item = u32;
+
+    fn zero() -> Self::Item {
+        0
+    }
+
+    fn one() -> Self::Item {
+        1
+    }
 }
-impl Scalar for f32 {
-	fn zero() -> Self {0.0}
-	fn one() -> Self {1.0}
-}
+
 impl Scalar for f64 {
-	fn zero() -> Self {0.0}
-	fn one() -> Self {1.0}
-}
+    type Item = f64;
 
-use std::ops::{ Add, Sub };
-#[derive(Debug, Clone)]
+    fn zero() -> Self::Item {
+        0.0
+    }
 
-pub struct Matrix<T>(pub Vec<Vec<T>>);   
-impl<T: Scalar + std::cmp::PartialEq> PartialEq for Matrix<T> {
-    fn eq(&self, other: &Self) -> bool {
-        self.0 == other.0   
+    fn one() -> Self::Item {
+        1.0
     }
 }
-impl<T: Scalar + std::cmp::PartialEq> Eq for Matrix<T> {}
-impl<T: Scalar> Matrix<T> {
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Matrix<T>(pub Vec<Vec<T>>);
+
+impl<T: Scalar<Item = T>> Matrix<T> {
     pub fn new() -> Matrix<T> {
-        Matrix(vec![vec![T::zero()]])   
+        Matrix(vec![vec![T::one()]])
     }
+
     pub fn zero(row: usize, col: usize) -> Matrix<T> {
-        Matrix(vec![vec![T::zero(); col]; row])   
-        }
+        Matrix(vec![vec![T::zero(); col]; row])
+    }
+
     pub fn identity(n: usize) -> Matrix<T> {
-        let mut result = Matrix::zero(n, n); 
+        let mut m = vec![vec![T::zero(); n]; n];
         for i in 0..n {
-            result.0[i][i] = T::one();   
+            m[i][i] = T::one();
         }
-        result   
+        Matrix(m)
     }
 }
-impl<T: Scalar + std::ops::Add<Output = T>> Add for Matrix<T> {
+
+impl<T: Scalar<Item = T> + Add<Output = T>> Add for Matrix<T> {
     type Output = Option<Matrix<T>>;
-    fn add(self, other: Matrix<T>) -> Option<Matrix<T>> {
-        if self.0.len() != other.0.len() || 
-        self.0[0].len() != other.0[0].len() {   
-            return None; 
+
+    fn add(self, other: Matrix<T>) -> Self::Output {
+        if self.0.len() != other.0.len() || self.0[0].len() != other.0[0].len() {
+            return None;
         }
-        let mut result = Matrix::zero(self.0.len(), self.0[0].len());
+
+        let mut result = vec![vec![T::zero(); self.0[0].len()]; self.0.len()];
+
         for i in 0..self.0.len() {
-            for j in 0..self.0[0].len() {
-                result.0[i][j] = self.0[i][j] + other.0[i][j];
+            for j in 0..self.0[i].len() {
+                result[i][j] = self.0[i][j].clone() + other.0[i][j].clone();
             }
         }
-        Some(result)
+
+        Some(Matrix(result))
     }
 }
-impl<T: Scalar + std::ops::Sub<Output = T>> Sub for Matrix<T> {
+
+impl<T: Scalar<Item = T> + Sub<Output = T>> Sub for Matrix<T> {
     type Output = Option<Matrix<T>>;
-    fn sub(self, other: Matrix<T>) -> Option<Matrix<T>> {
-        if self.0.len() != other.0.len() ||
-         self.0[0].len() != other.0[0].len() {
-            return None; 
+
+    fn sub(self, other: Matrix<T>) -> Self::Output {
+        if self.0.len() != other.0.len() || self.0[0].len() != other.0[0].len() {
+            return None;
         }
-        let mut result = Matrix::zero(self.0.len(), self.0[0].len());
+
+        let mut result = vec![vec![T::zero(); self.0[0].len()]; self.0.len()];
+
         for i in 0..self.0.len() {
-            for j in 0..self.0[0].len() {
-                result.0[i][j] = self.0[i][j] - other.0[i][j];
+            for j in 0..self.0[i].len() {
+                result[i][j] = self.0[i][j].clone() - other.0[i][j].clone();
             }
         }
-        Some(result)
+
+        Some(Matrix(result))
     }
 }
