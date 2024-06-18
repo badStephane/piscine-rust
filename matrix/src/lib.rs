@@ -1,8 +1,6 @@
-use std::ops::{Add, Sub, Mul, Div};
-use std::marker::Sized;
-
-pub trait Scalar: Sized + Add<Output = Self::Item> + Sub<Output = Self::Item> + Mul<Output = Self::Item> + Div<Output = Self::Item> {
+pub trait Scalar: Default + Clone {
     type Item;
+
     fn zero() -> Self::Item;
     fn one() -> Self::Item;
 }
