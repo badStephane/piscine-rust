@@ -1,14 +1,28 @@
-pub fn add(left: usize, right: usize) -> usize {
-    left + right
+#[derive(Debug)]
+pub struct Numbers<'a> {
+    numbers: &'a [u32],
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+impl<'a> Numbers<'a>{
+    pub fn new(numbers: &'a [u32]) -> Self {
+        Self { numbers }
+    }
 
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
+    pub fn list(&self) -> &[u32] {
+        self.numbers
+    }
+
+    pub fn latest(&self) -> Option<u32> {
+        self.numbers.last().cloned()
+    }
+
+    pub fn highest(&self) -> Option<u32> {
+        self.numbers.iter().max().cloned()
+    }
+
+    pub fn highest_three(&self) -> Vec<u32> {
+        let mut sorted_numbers = self.numbers.to_vec();
+        sorted_numbers.sort_by(|a, b| b.cmp(a));
+        sorted_numbers.iter().take(3).cloned().collect()
     }
 }
