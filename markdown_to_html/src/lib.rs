@@ -5,17 +5,19 @@ pub fn markdown_to_html(s: &str) -> String {
 
     while let Some(line) = lines.next() {
         let trimmed = line.trim();
-        
+
         if trimmed.starts_with("# ") {
-            result.push_str(&format!("<h1>{}</h1>\n", &trimmed[2..].trim()));
+            result.push_str(&format!("<h1>{}</h1>\n", convert_inline_markdown(&trimmed[2..].trim())));
         } else if trimmed.starts_with("## ") {
-            result.push_str(&format!("<h2>{}</h2>\n", &trimmed[3..].trim()));
+            result.push_str(&format!("<h2>{}</h2>\n", convert_inline_markdown(&trimmed[3..].trim())));
         } else if trimmed.starts_with("### ") {
-            result.push_str(&format!("<h3>{}</h3>\n", &trimmed[4..].trim()));
+            result.push_str(&format!("<h3>{}</h3>\n", convert_inline_markdown(&trimmed[4..].trim())));
         } else if trimmed.starts_with("> ") {
             if !in_blockquote {
                 result.push_str("<blockquote>");
                 in_blockquote = true;
+            } else {
+                result.push('\n');
             }
             result.push_str(&format!("{}", &trimmed[2..].trim()));
         } else {
@@ -26,7 +28,7 @@ pub fn markdown_to_html(s: &str) -> String {
             result.push_str(&format!("{}\n", convert_inline_markdown(trimmed)));
         }
     }
-    
+
     if in_blockquote {
         result.push_str("</blockquote>\n");
     }
@@ -37,7 +39,7 @@ pub fn markdown_to_html(s: &str) -> String {
 fn convert_inline_markdown(line: &str) -> String {
     let mut result = String::new();
     let mut chars = line.chars().peekable();
-    
+
     while let Some(c) = chars.next() {
         match c {
             '*' => {
@@ -72,6 +74,7 @@ fn convert_inline_markdown(line: &str) -> String {
             _ => result.push(c),
         }
     }
-    
+
     result
 }
+
