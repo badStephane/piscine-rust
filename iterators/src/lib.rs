@@ -34,3 +34,25 @@ pub fn collatz(n: u64) -> usize {
     }
     Collatz::new(n).count() - 1
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_collatz() {
+        assert_eq!(collatz(0), 0);
+        assert_eq!(collatz(1), 0);
+        assert_eq!(collatz(4), 2);
+        assert_eq!(collatz(5), 5);
+        assert_eq!(collatz(6), 8);
+        assert_eq!(collatz(7), 16);
+        assert_eq!(collatz(12), 9);
+    }
+
+    #[test]
+    fn test_sequence() {
+        let sequence: Vec<u64> = Collatz::new(6).collect();
+        assert_eq!(sequence, vec![6, 3, 10, 5, 16, 8, 4, 2, 1]);
+    }
+}
